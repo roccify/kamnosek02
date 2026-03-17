@@ -1,0 +1,258 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const vodniki = await getCollection('vodniki');
+  return vodniki.map(v => ({
+    params: { slug: v.data.urlslug },
+    props: { entry: v },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+const { title, tag, opis } = entry.data;
+---
+
+<Layout title={title} description={opis}>
+  <Nav />
+
+  <div class="page-hero">
+    <img src={`https://picsum.photos/seed/${entry.data.urlslug}/1200/360`} alt={title} />
+    <div class="hero-overlay"></div>
+    <div class="hero-text container">
+      <span class="hero-tag">{tag}</span>
+      <h1>{title}</h1>
+    </div>
+  </div>
+
+  <div class="container main">
+    <nav class="breadcrumb">
+      <a href="/">Domov</a>
+      <span class="sep">/</span>
+      <a href="/vodniki">Vodniki</a>
+      <span class="sep">/</span>
+      <span>{title}</span>
+    </nav>
+
+    <div class="layout">
+      <article class="clanek">
+        <p class="uvod">{opis}</p>
+        <div class="vsebina">
+          <Content />
+        </div>
+      </article>
+
+      <aside class="sidebar">
+        <div class="cta-kartica">
+          <p class="cta-naslov">Iščete kamnoseka?</p>
+          <p class="cta-sub">Preglejte naš imenik 162 kamnosekev po vsej Sloveniji.</p>
+          <a href="/imenik" class="cta-btn">Odpri imenik &rarr;</a>
+        </div>
+
+        <div class="nav-vodniki">
+          <p class="nav-label">Ostali vodniki</p>
+          <a href="/vodniki">Vsi vodniki &rarr;</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page-hero {
+    position: relative;
+    height: 360px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .page-hero img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(10,8,6,0.82) 0%, rgba(10,8,6,0.2) 60%);
+  }
+
+  .hero-text {
+    position: relative;
+    z-index: 1;
+    padding-bottom: 40px;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    max-width: 680px;
+  }
+
+  .main {
+    padding-top: 36px;
+    padding-bottom: 80px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--stone-400);
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .breadcrumb a { color: var(--stone-500); transition: color 0.15s; }
+  .breadcrumb a:hover { color: var(--stone-900); }
+  .breadcrumb .sep { color: var(--stone-300); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 64px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .uvod {
+    font-size: 18px;
+    color: var(--stone-600);
+    line-height: 1.7;
+    margin-bottom: 40px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--stone-100);
+    font-weight: 300;
+    font-style: italic;
+    font-family: var(--serif);
+  }
+
+  .vsebina {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--stone-700);
+  }
+
+  .vsebina :global(h1) { display: none; }
+
+  .vsebina :global(h2) {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--stone-900);
+    margin: 48px 0 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .vsebina :global(h3) {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--stone-800);
+    margin: 32px 0 12px;
+  }
+
+  .vsebina :global(p) { margin-bottom: 22px; font-weight: 300; }
+
+  .vsebina :global(ul), .vsebina :global(ol) {
+    margin: 0 0 22px 20px;
+  }
+
+  .vsebina :global(li) { margin-bottom: 8px; font-weight: 300; }
+  .vsebina :global(strong) { font-weight: 600; color: var(--stone-900); }
+
+  /* Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cta-kartica {
+    background: var(--stone-900);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+
+  .cta-naslov {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+  }
+
+  .cta-sub {
+    font-size: 13px;
+    color: var(--stone-400);
+    line-height: 1.5;
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+
+  .cta-btn {
+    display: block;
+    text-align: center;
+    padding: 11px 20px;
+    background: var(--gold);
+    color: #fff;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: background 0.15s;
+  }
+
+  .cta-btn:hover { background: #a07d3a; }
+
+  .nav-vodniki {
+    background: var(--stone-50);
+    border: 1px solid var(--stone-200);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+
+  .nav-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--stone-400);
+    margin-bottom: 12px;
+  }
+
+  .nav-vodniki a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--stone-600);
+    transition: color 0.15s;
+  }
+
+  .nav-vodniki a:hover { color: var(--stone-900); }
+</style>

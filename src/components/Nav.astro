@@ -1,0 +1,64 @@
+---
+const navLinks = [
+  { href: '/imenik', label: 'Imenik' },
+  { href: '/vodniki', label: 'Vodniki' },
+  { href: '/cenik', label: 'Cenik' },
+];
+const current = Astro.url.pathname;
+---
+
+<nav>
+  <div class="container nav-inner">
+    <a href="/" class="logo">Moj kamnosek</a>
+    <div class="links">
+      {navLinks.map(link => (
+        <a href={link.href} class={current.startsWith(link.href) ? 'active' : ''}>
+          {link.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</nav>
+
+<style>
+  nav {
+    background: #fff;
+    border-bottom: 1px solid var(--stone-200);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--stone-900);
+    letter-spacing: -0.02em;
+  }
+
+  .links {
+    display: flex;
+    gap: 4px;
+  }
+
+  .links a {
+    padding: 7px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--stone-500);
+    letter-spacing: 0.01em;
+    transition: color 0.15s, background 0.15s;
+  }
+
+  .links a:hover { color: var(--stone-900); background: var(--stone-100); }
+  .links a.active { color: var(--stone-900); background: var(--stone-100); }
+</style>

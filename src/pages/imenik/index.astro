@@ -1,0 +1,261 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import KamnosekCard from '../../components/KamnosekCard.astro';
+import kamnoseki from '../../data/kamnoseki.json';
+
+const regije = [...new Set(kamnoseki.map(k => k.regija))].sort();
+
+// Kašpar vedno prvi znotraj vsake regije, nato po ocenah
+const sortirani = [
+  ...kamnoseki.filter(k => k.featured),
+  ...kamnoseki.filter(k => !k.featured).sort((a, b) => parseFloat(b.ocena || '0') - parseFloat(a.ocena || '0'))
+];
+---
+
+<Layout
+  title="Imenik kamnosekev"
+  description="Celoten imenik kamnosekev v Sloveniji. Poiščite kamnoseka po regiji, kraju ali nazivu."
+>
+  <Nav />
+
+  <div class="page-header">
+    <div class="container">
+      <p class="page-label">Imenik</p>
+      <h1>Kamnoseki v Sloveniji</h1>
+      <p class="page-sub">{kamnoseki.length} kamnosekev po vsej Sloveniji</p>
+    </div>
+  </div>
+
+  <div class="container main">
+
+    <div class="toolbar">
+      <div class="filtri">
+        <button class="filter-btn active" data-regija="">Vse regije</button>
+        {regije.map(r => (
+          <button class="filter-btn" data-regija={r}>{r}</button>
+        ))}
+      </div>
+
+      <div class="iskanje-wrap">
+        <svg class="iskanje-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input
+          type="text"
+          id="iskanje"
+          placeholder="Naziv, kraj, naslov, poštna..."
+          class="iskanje-input"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+      {sortirani.map(k => (
+        <div
+          class="grid-item"
+          data-regija={k.regija}
+          data-naziv={k.naziv.toLowerCase()}
+          data-kraj={k.kraj.toLowerCase()}
+          data-naslov={(k.naslov || '').toLowerCase()}
+          data-postna={k.postna || ''}
+          data-iskalni={`${k.naziv} ${k.kraj} ${k.naslov || ''} ${k.postna || ''} ${k.regija} ${(k as any).iskalni_extra || ''}`}.toLowerCase()}
+        >
+          <KamnosekCard
+            naziv={k.naziv}
+            slug={k.slug}
+            kraj={k.kraj}
+            postna={k.postna}
+            naslov={k.naslov}
+            regija={k.regija}
+            telefon={k.telefon}
+            splet={k.splet}
+            ocena={k.ocena}
+            st_ocen={k.st_ocen}
+            featured={k.featured}
+          />
+        </div>
+      ))}
+    </div>
+
+    <p id="ni-rezultatov" class="ni-rez">Ni rezultatov za to iskanje.</p>
+  </div>
+</Layout>
+
+<style>
+  .page-header {
+    background: var(--stone-50);
+    border-bottom: 1px solid var(--stone-200);
+    padding: 48px 0 40px;
+  }
+
+  .page-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--stone-900);
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .page-sub {
+    font-size: 15px;
+    color: var(--stone-400);
+    font-weight: 300;
+  }
+
+  .main {
+    padding-top: 36px;
+    padding-bottom: 80px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .filtri {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .filter-btn {
+    padding: 7px 16px;
+    border: 1px solid var(--stone-200);
+    border-radius: 4px;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--stone-600);
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { border-color: var(--stone-400); color: var(--stone-900); }
+
+  .filter-btn.active {
+    background: var(--stone-900);
+    border-color: var(--stone-900);
+    color: #fff;
+  }
+
+  .iskanje-wrap {
+    position: relative;
+    max-width: 440px;
+  }
+
+  .iskanje-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--stone-400);
+    pointer-events: none;
+  }
+
+  .iskanje-input {
+    width: 100%;
+    padding: 11px 16px 11px 42px;
+    border: 1px solid var(--stone-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: var(--sans);
+    color: var(--stone-800);
+    outline: none;
+    transition: border-color 0.15s;
+    background: #fff;
+  }
+
+  .iskanje-input:focus { border-color: var(--stone-500); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+
+  .ni-rez {
+    display: none;
+    text-align: center;
+    padding: 60px 0;
+    color: var(--stone-400);
+    font-size: 15px;
+    font-weight: 300;
+  }
+</style>
+
+<script>
+  const btns = document.querySelectorAll('.filter-btn');
+  const items = document.querySelectorAll<HTMLElement>('.grid-item');
+  const iskanje = document.getElementById('iskanje') as HTMLInputElement;
+  const niRez = document.getElementById('ni-rezultatov') as HTMLElement;
+
+  let aktivnaRegija = '';
+  let iskalniNiz = '';
+
+  function filtriraj() {
+    let vidnih = 0;
+    items.forEach(el => {
+      const regija = el.dataset.regija || '';
+      const iskalni = el.dataset.iskalni || '';
+
+      const ujemaRegija = !aktivnaRegija || regija === aktivnaRegija;
+      const ujemaNiz = !iskalniNiz || iskalni.includes(iskalniNiz);
+
+      if (ujemaRegija && ujemaNiz) {
+        el.style.display = '';
+        vidnih++;
+      } else {
+        el.style.display = 'none';
+      }
+    });
+
+    niRez.style.display = vidnih === 0 ? 'block' : 'none';
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      aktivnaRegija = (btn as HTMLElement).dataset.regija || '';
+      filtriraj();
+    });
+  });
+
+  iskanje?.addEventListener('input', () => {
+    iskalniNiz = iskanje.value.toLowerCase().trim();
+    filtriraj();
+  });
+
+  // URL parameter ob nalaganju
+  const params = new URLSearchParams(window.location.search);
+  const regijaParam = params.get('regija');
+  const qParam = params.get('q');
+
+  if (regijaParam) {
+    aktivnaRegija = regijaParam;
+    btns.forEach(btn => {
+      btn.classList.remove('active');
+      if ((btn as HTMLElement).dataset.regija === regijaParam) btn.classList.add('active');
+    });
+  }
+
+  if (qParam) {
+    iskanje.value = qParam;
+    iskalniNiz = qParam.toLowerCase().trim();
+  }
+
+  if (regijaParam || qParam) filtriraj();
+</script>

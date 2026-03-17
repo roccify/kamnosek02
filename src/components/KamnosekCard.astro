@@ -1,0 +1,140 @@
+---
+export interface Props {
+  naziv: string;
+  slug: string;
+  kraj: string;
+  postna?: string;
+  naslov?: string;
+  regija: string;
+  telefon: string;
+  splet: string;
+  ocena: string;
+  st_ocen: string;
+  featured?: boolean;
+  placeId?: string;
+}
+
+const { naziv, slug, kraj, postna, naslov, regija, telefon, ocena, st_ocen, featured = false } = Astro.props;
+
+const ocenaNum = parseFloat(ocena);
+const starsCount = ocenaNum ? Math.round(ocenaNum) : 0;
+const ocene = st_ocen ? parseInt(st_ocen) : 0;
+---
+
+<a href={`/kamnoseki/${slug}`} class={`card ${featured ? 'featured' : ''}`}>
+  {featured && <span class="badge">Priporočeno</span>}
+  <h3 class="naziv">{naziv}</h3>
+  <p class="lokacija">{naslov ? `${naslov}, ` : ''}{postna} {kraj}</p>
+
+  <div class="ocena-row">
+    {ocenaNum ? (
+      <>
+        <span class="stars">
+          {Array.from({length: 5}).map((_, i) => (
+            <span class={i < starsCount ? 'star filled' : 'star'}>&#9733;</span>
+          ))}
+        </span>
+        <span class="ocena-num">{ocena}</span>
+        <span class="ocena-count" id={`ocena-${slug}`}>({ocene})</span>
+      </>
+    ) : (
+      <span class="ni-ocene">Ni ocene</span>
+    )}
+  </div>
+
+  {telefon && <p class="tel">{telefon}</p>}
+</a>
+
+<style>
+  .card {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--stone-200);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .card:hover {
+    border-color: var(--stone-400);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+
+  .card.featured {
+    border: 1.5px solid var(--gold);
+    background: #fffdf8;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--gold-light);
+    color: #7a5c2a;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .naziv {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--stone-900);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .lokacija {
+    font-size: 13px;
+    color: var(--stone-400);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .ocena-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 10px;
+    min-height: 20px;
+  }
+
+  .stars { display: flex; gap: 1px; }
+
+  .star {
+    font-size: 13px;
+    color: var(--stone-300);
+  }
+
+  .star.filled { color: #d4a017; }
+
+  .ocena-num {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--stone-700);
+  }
+
+  .ocena-count {
+    font-size: 12px;
+    color: var(--stone-400);
+  }
+
+  .ni-ocene {
+    font-size: 12px;
+    color: var(--stone-400);
+    font-style: italic;
+  }
+
+  .tel {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--stone-600);
+    border-top: 1px solid var(--stone-100);
+    padding-top: 10px;
+    margin-top: 2px;
+  }
+</style>

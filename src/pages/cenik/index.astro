@@ -1,0 +1,166 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+---
+
+<Layout
+  title="Cenik nagrobnih spomenikov"
+  description="Orientacijske cene nagrobnih spomenikov v Sloveniji — granit, marmor, naravna skala."
+>
+  <Nav />
+
+  <div class="container" style="padding-top: 40px; padding-bottom: 80px; max-width: 720px;">
+    <h1>Cenik nagrobnih spomenikov</h1>
+    <p class="podnaslov">Orientacijske cene za leto 2025</p>
+
+    <div class="opomba">
+      Cene so okvirne in se razlikujejo glede na material, velikost, obliko in zahtevnost izdelave.
+      Za točno ponudbo kontaktirajte izbranega kamnoseka.
+    </div>
+
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th>Vrsta</th>
+          <th>Material</th>
+          <th>Cena od</th>
+          <th>Cena do</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Žarni nagrobnik</td>
+          <td>Granit</td>
+          <td>400 €</td>
+          <td>1.200 €</td>
+        </tr>
+        <tr>
+          <td>Enojni nagrobnik</td>
+          <td>Granit</td>
+          <td>800 €</td>
+          <td>2.500 €</td>
+        </tr>
+        <tr>
+          <td>Dvojni nagrobnik</td>
+          <td>Granit</td>
+          <td>1.200 €</td>
+          <td>4.000 €</td>
+        </tr>
+        <tr>
+          <td>Enojni nagrobnik</td>
+          <td>Marmor</td>
+          <td>600 €</td>
+          <td>2.000 €</td>
+        </tr>
+        <tr>
+          <td>Naravna skala</td>
+          <td>Apnenec / Tonalit</td>
+          <td>500 €</td>
+          <td>1.800 €</td>
+        </tr>
+        <tr>
+          <td>Obnova nagrobnika</td>
+          <td>—</td>
+          <td>150 €</td>
+          <td>600 €</td>
+        </tr>
+        <tr>
+          <td>Graviranje napisa</td>
+          <td>—</td>
+          <td>80 €</td>
+          <td>300 €</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="cta">
+      <p>Iščete kamnoseka? Oglejte si naš imenik.</p>
+      <a href="/imenik" class="btn">Odpri imenik →</a>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 8px;
+  }
+
+  .podnaslov {
+    color: var(--gray-500);
+    margin-bottom: 28px;
+    font-size: 16px;
+  }
+
+  .opomba {
+    background: var(--blue-50);
+    border: 1px solid var(--blue-100);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 14px;
+    color: var(--gray-600);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    margin-bottom: 48px;
+  }
+
+  .tabela th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--gray-50);
+    border-bottom: 2px solid var(--gray-200);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .tabela td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    color: var(--gray-800);
+  }
+
+  .tabela tr:last-child td {
+    border-bottom: none;
+  }
+
+  .tabela tr:hover td {
+    background: var(--gray-50);
+  }
+
+  .cta {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    text-align: center;
+  }
+
+  .cta p {
+    font-size: 16px;
+    color: var(--gray-600);
+    margin-bottom: 16px;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 12px 28px;
+    background: var(--blue-600);
+    color: #fff;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .btn:hover { opacity: 0.9; }
+</style>

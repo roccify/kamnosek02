@@ -1,0 +1,395 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import KamnosekCard from '../components/KamnosekCard.astro';
+import kamnoseki from '../data/kamnoseki.json';
+import { getCollection } from 'astro:content';
+
+// Kašpar vedno prvi, nato po ocenah
+const kaspar = kamnoseki.filter(k => k.featured);
+const ostali = kamnoseki
+  .filter(k => !k.featured)
+  .sort((a, b) => parseFloat(b.ocena || '0') - parseFloat(a.ocena || '0'))
+  .slice(0, 5);
+const prikazani = [...kaspar, ...ostali];
+
+const vsiVodniki = await getCollection('vodniki');
+const vodniki = vsiVodniki.slice(0, 4);
+const regije = [...new Set(kamnoseki.map(k => k.regija))].sort();
+---
+
+<Layout
+  title="Domov"
+  description="Poiščite pravega kamnoseka v Sloveniji. Imenik 162 kamnosekev, vodniki za izbiro nagrobnega kamna in orientacijske cene."
+>
+  <Nav />
+
+  <section class="hero">
+    <div class="hero-img">
+      <img src="https://picsum.photos/seed/marble11/1400/600" alt="Nagrobni kamen" />
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="container hero-content">
+      <p class="hero-label">Imenik kamnosekev</p>
+      <h1>Poiščite pravega<br/>kamnoseka v Sloveniji</h1>
+      <p class="hero-sub">Primerjajte, preberite vodiče in se odločite premišljeno</p>
+      <form action="/imenik" method="get" class="iskanje">
+        <input type="text" name="q" placeholder="Kraj, regija ali naziv..." autocomplete="off" />
+        <button type="submit">Iskanje</button>
+      </form>
+      <div class="trust">
+        <span>{kamnoseki.length} kamnosekev</span>
+        <span class="sep">·</span>
+        <span>Cela Slovenija</span>
+        <span class="sep">·</span>
+        <span>Brez registracije</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-label">Imenik</p>
+          <h2>Kamnoseki</h2>
+        </div>
+        <a href="/imenik" class="vse-link">Vsi kamnoseki &rarr;</a>
+      </div>
+      <div class="grid">
+        {prikazani.map(k => (
+          <KamnosekCard
+            naziv={k.naziv}
+            slug={k.slug}
+            kraj={k.kraj}
+            postna={k.postna}
+            naslov={k.naslov}
+            regija={k.regija}
+            telefon={k.telefon}
+            splet={k.splet}
+            ocena={k.ocena}
+            st_ocen={k.st_ocen}
+            featured={k.featured}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section regije-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-label">Iskanje</p>
+          <h2>Poišči po regiji</h2>
+        </div>
+      </div>
+      <div class="regije">
+        {regije.map(r => {
+          const st = kamnoseki.filter(k => k.regija === r).length;
+          return (
+            <a href={`/imenik?regija=${encodeURIComponent(r)}`} class="regija-pill">
+              <span class="regija-ime">{r}</span>
+              <span class="regija-st">{st}</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-label">Vodniki</p>
+          <h2>Koristni vodniki</h2>
+        </div>
+        <a href="/vodniki" class="vse-link">Vsi vodniki &rarr;</a>
+      </div>
+      <div class="vodniki-grid">
+        {vodniki.map((v, i) => (
+          <a href={`/vodniki/${v.data.urlslug}`} class="vodnik-card">
+            <div class="vodnik-img">
+              <img src={`https://picsum.photos/seed/stone${i + 20}/600/300`} alt={v.data.title} loading="lazy" />
+            </div>
+            <div class="vodnik-body">
+              <span class="vodnik-tag">{v.data.tag}</span>
+              <h3>{v.data.title}</h3>
+              <p>{v.data.opis}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    min-height: 480px;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(10,8,6,0.55) 0%, rgba(10,8,6,0.7) 100%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding-top: 80px;
+    padding-bottom: 72px;
+    width: 100%;
+  }
+
+  .hero-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .iskanje {
+    display: flex;
+    gap: 0;
+    max-width: 500px;
+    margin: 0 auto 24px;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+  }
+
+  .iskanje input {
+    flex: 1;
+    padding: 13px 18px;
+    background: transparent;
+    border: none;
+    font-size: 15px;
+    color: #fff;
+    font-family: var(--sans);
+    outline: none;
+  }
+
+  .iskanje input::placeholder { color: rgba(255,255,255,0.5); }
+
+  .iskanje button {
+    padding: 13px 24px;
+    background: var(--gold);
+    color: #fff;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--sans);
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.15s;
+  }
+
+  .iskanje button:hover { background: #a07d3a; }
+
+  .trust {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+  }
+
+  .sep { opacity: 0.4; }
+
+  /* Sections */
+  .section {
+    padding: 72px 0;
+    border-bottom: 1px solid var(--stone-100);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .section-header h2 {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--stone-900);
+    letter-spacing: -0.02em;
+  }
+
+  .vse-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--stone-500);
+    letter-spacing: 0.02em;
+    transition: color 0.15s;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--stone-300);
+  }
+
+  .vse-link:hover { color: var(--stone-900); border-color: var(--stone-900); }
+
+  /* Grid kamnosekev */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  /* Regije */
+  .regije-section { background: var(--stone-50); }
+
+  .regije {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .regija-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #fff;
+    border: 1px solid var(--stone-200);
+    border-radius: 4px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .regija-pill:hover {
+    border-color: var(--stone-400);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .regija-ime {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--stone-700);
+  }
+
+  .regija-st {
+    font-size: 12px;
+    color: var(--stone-400);
+    background: var(--stone-100);
+    padding: 1px 8px;
+    border-radius: 20px;
+  }
+
+  /* Vodniki */
+  .vodniki-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .vodnik-card {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--stone-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+
+  .vodnik-card:hover {
+    border-color: var(--stone-400);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+
+  .vodnik-img {
+    height: 170px;
+    overflow: hidden;
+    background: var(--stone-100);
+  }
+
+  .vodnik-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+
+  .vodnik-card:hover .vodnik-img img { transform: scale(1.05); }
+
+  .vodnik-body { padding: 18px; }
+
+  .vodnik-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .vodnik-card h3 {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--stone-900);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .vodnik-card p {
+    font-size: 13px;
+    color: var(--stone-500);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+</style>

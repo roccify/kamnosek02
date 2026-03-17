@@ -1,0 +1,384 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import kamnoseki from '../../data/kamnoseki.json';
+
+export async function getStaticPaths() {
+  return kamnoseki.map(k => ({
+    params: { slug: k.slug },
+    props: { kamnosek: k },
+  }));
+}
+
+const { kamnosek } = Astro.props;
+const { naziv, naslov, postna, kraj, regija, telefon, splet, ocena, st_ocen, gmaps, lat, lng } = kamnosek;
+
+const ocenaNum = parseFloat(ocena);
+const starsCount = ocenaNum ? Math.round(ocenaNum) : 0;
+const ocene = st_ocen ? parseInt(st_ocen) : 0;
+
+// Google Maps embed URL iz lat/lng
+const mapsEmbedUrl = lat && lng
+  ? `https://www.google.com/maps?q=${lat},${lng}&output=embed&zoom=15`
+  : null;
+
+const schemaLD = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: naziv,
+  telephone: telefon,
+  url: splet,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: naslov,
+    postalCode: postna,
+    addressLocality: kraj,
+    addressCountry: 'SI',
+  },
+  ...(lat && lng ? { geo: { '@type': 'GeoCoordinates', latitude: lat, longitude: lng } } : {}),
+  ...(ocena ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: ocena, reviewCount: st_ocen } } : {}),
+};
+---
+
+<Layout
+  title={naziv}
+  description={`${naziv} — kamnoseštvo v ${kraj}. Kontakt, lokacija in informacije.`}
+>
+  <Nav />
+  <script type="application/ld+json" set:html={JSON.stringify(schemaLD)} />
+
+  <div class="page-hero">
+    <img src={`https://picsum.photos/seed/${kamnosek.slug}/1200/320`} alt={naziv} />
+    <div class="hero-overlay"></div>
+  </div>
+
+  <div class="container main">
+
+    <nav class="breadcrumb">
+      <a href="/">Domov</a>
+      <span class="sep">/</span>
+      <a href="/imenik">Imenik</a>
+      <span class="sep">/</span>
+      <a href={`/imenik?regija=${encodeURIComponent(regija)}`}>{regija}</a>
+      <span class="sep">/</span>
+      <span>{naziv}</span>
+    </nav>
+
+    <div class="layout">
+
+      <div class="content">
+        {kamnosek.featured && (
+          <span class="badge-featured">Priporočeno</span>
+        )}
+        <h1>{naziv}</h1>
+        <p class="lokacija">{naslov}, {postna} {kraj} &mdash; {regija}</p>
+
+        <div class="ocena-row">
+          {ocenaNum ? (
+            <>
+              <div class="stars">
+                {Array.from({length: 5}).map((_, i) => (
+                  <span class={i < starsCount ? 'star filled' : 'star'}>&#9733;</span>
+                ))}
+              </div>
+              <span class="ocena-num">{ocena}</span>
+              <span class="ocena-count">{ocene} {ocene === 1 ? 'ocena' : ocene < 5 ? 'ocene' : 'ocen'} na Google</span>
+            </>
+          ) : (
+            <span class="ni-ocene">Ni ocene na Google</span>
+          )}
+        </div>
+
+        <div class="akcije">
+          {telefon && (
+            <a href={`tel:${telefon.replace(/\s/g, '')}`} class="btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.58 3.49 2 2 0 0 1 3.55 1.27h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg>
+              {telefon}
+            </a>
+          )}
+          {splet && (
+            <a href={splet} target="_blank" rel="noopener noreferrer" class="btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              Spletna stran
+            </a>
+          )}
+          {gmaps && (
+            <a href={gmaps} target="_blank" rel="noopener noreferrer" class="btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Google Maps
+            </a>
+          )}
+        </div>
+
+        <div class="info-kartica">
+          <h2>Podatki</h2>
+          <table class="info-tabela">
+            {naslov && (
+              <tr>
+                <td>Naslov</td>
+                <td>{naslov}, {postna} {kraj}</td>
+              </tr>
+            )}
+            {telefon && (
+              <tr>
+                <td>Telefon</td>
+                <td><a href={`tel:${telefon}`}>{telefon}</a></td>
+              </tr>
+            )}
+            {splet && (
+              <tr>
+                <td>Spletna stran</td>
+                <td>
+                  <a href={splet} target="_blank" rel="noopener noreferrer">
+                    {splet.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                  </a>
+                </td>
+              </tr>
+            )}
+            <tr>
+              <td>Regija</td>
+              <td>{regija}</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        {mapsEmbedUrl && (
+          <div class="maps-embed">
+            <iframe
+              src={mapsEmbedUrl}
+              width="100%"
+              height="340"
+              style="border:0;"
+              allowfullscreen
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title={`Lokacija: ${naziv}`}
+            ></iframe>
+          </div>
+        )}
+
+        <div class="sidebar-nazaj">
+          <a href="/imenik">&larr; Nazaj na imenik</a>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page-hero {
+    position: relative;
+    height: 280px;
+    overflow: hidden;
+  }
+
+  .page-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15,12,9,0.35);
+  }
+
+  .main {
+    padding-top: 32px;
+    padding-bottom: 80px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--stone-400);
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .breadcrumb a { color: var(--stone-500); transition: color 0.15s; }
+  .breadcrumb a:hover { color: var(--stone-900); }
+  .breadcrumb .sep { color: var(--stone-300); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 48px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .badge-featured {
+    display: inline-block;
+    background: var(--gold-light);
+    color: #7a5c2a;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--stone-900);
+    line-height: 1.15;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .lokacija {
+    font-size: 14px;
+    color: var(--stone-400);
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+
+  .ocena-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .stars { display: flex; gap: 2px; }
+  .star { font-size: 15px; color: var(--stone-300); }
+  .star.filled { color: #d4a017; }
+
+  .ocena-num {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--stone-800);
+  }
+
+  .ocena-count {
+    font-size: 13px;
+    color: var(--stone-400);
+  }
+
+  .ni-ocene {
+    font-size: 13px;
+    color: var(--stone-400);
+    font-style: italic;
+  }
+
+  .akcije {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  .btn-primary, .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: var(--sans);
+    transition: all 0.15s;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-primary {
+    background: var(--stone-900);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--stone-700); }
+
+  .btn-secondary {
+    background: #fff;
+    color: var(--stone-700);
+    border: 1px solid var(--stone-200);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--stone-400);
+    color: var(--stone-900);
+  }
+
+  .info-kartica {
+    border: 1px solid var(--stone-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .info-kartica h2 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--stone-400);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--stone-100);
+    background: var(--stone-50);
+  }
+
+  .info-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .info-tabela td {
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--stone-100);
+    vertical-align: top;
+    line-height: 1.4;
+  }
+
+  .info-tabela tr:last-child td { border-bottom: none; }
+
+  .info-tabela td:first-child {
+    width: 110px;
+    color: var(--stone-400);
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .info-tabela a { color: var(--stone-700); border-bottom: 1px solid var(--stone-200); }
+  .info-tabela a:hover { color: var(--stone-900); border-color: var(--stone-900); }
+
+  /* Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 80px;
+  }
+
+  .maps-embed {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--stone-200);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-nazaj {
+    text-align: center;
+  }
+
+  .sidebar-nazaj a {
+    font-size: 13px;
+    color: var(--stone-400);
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+
+  .sidebar-nazaj a:hover { color: var(--stone-800); }
+</style>
